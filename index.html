@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenNest — Open Source Space for Product People</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────
+   RESET & ROOT
+───────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --bg:       #0c0d0f;
+  --surface:  #141518;
+  --surface2: #1c1e23;
+  --border:   rgba(255,255,255,0.08);
+  --border2:  rgba(255,255,255,0.04);
+  --white:    #f0ede8;
+  --muted:    #7a7870;
+  --accent:   #c8f06e;     /* lime green — open/growth */
+  --accent2:  #e8a020;     /* amber — warmth/community */
+  --teal:     #2ec4b0;
+  --red:      #e85d4a;
+}
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Custom cursor */
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(200,240,110,0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.18s ease, width 0.3s, height 0.3s;
+}
+body:hover .cursor { opacity: 1; }
+
+a, button { cursor: none; }
+
+/* ─────────────────────────────────────────
+   NOISE OVERLAY
+───────────────────────────────────────── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.6;
+}
+
+/* ─────────────────────────────────────────
+   NAV
+───────────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 500;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 48px;
+  border-bottom: 1px solid var(--border2);
+  background: rgba(12,13,15,0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-dot {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.6; }
+}
+
+.nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--white); }
+
+.nav-cta {
+  background: var(--accent);
+  color: var(--bg) !important;
+  padding: 10px 22px !important;
+  font-weight: 500 !important;
+  text-transform: uppercase !important;
+  font-size: 12px !important;
+  letter-spacing: 0.08em !important;
+  transition: background 0.2s, transform 0.2s !important;
+}
+.nav-cta:hover {
+  background: var(--white) !important;
+  transform: translateY(-1px);
+}
+
+/* ─────────────────────────────────────────
+   HERO
+───────────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 48px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* animated grid background */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 72px 72px;
+  animation: gridScroll 18s linear infinite;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+}
+
+@keyframes gridScroll {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(72px); }
+}
+
+/* glowing orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+}
+.orb-1 {
+  width: 500px; height: 500px;
+  background: rgba(200,240,110,0.07);
+  top: -100px; right: -80px;
+  animation: orbFloat 8s ease-in-out infinite;
+}
+.orb-2 {
+  width: 400px; height: 400px;
+  background: rgba(232,160,32,0.06);
+  bottom: 100px; left: -60px;
+  animation: orbFloat 11s ease-in-out infinite reverse;
+}
+.orb-3 {
+  width: 250px; height: 250px;
+  background: rgba(46,196,176,0.05);
+  top: 40%; right: 25%;
+  animation: orbFloat 14s ease-in-out infinite;
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(30px, -40px); }
+  66% { transform: translate(-20px, 20px); }
+}
+
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.2s forwards;
+}
+.hero-eyebrow::before {
+  content: '';
+  width: 32px; height: 1px;
+  background: var(--accent);
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(52px, 8vw, 108px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin-bottom: 32px;
+  max-width: 900px;
+  opacity: 0;
+  animation: fadeUp 0.9s 0.35s forwards;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.hero-title .line2 {
+  display: block;
+  color: var(--muted);
+}
+
+.hero-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+  opacity: 0;
+  animation: fadeUp 0.9s 0.55s forwards;
+}
+
+.hero-desc {
+  font-size: 16px;
+  line-height: 1.75;
+  color: rgba(240,237,232,0.6);
+  max-width: 440px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+  padding: 16px 32px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s, transform 0.2s;
+}
+.btn-primary:hover { background: var(--white); transform: translateY(-2px); }
+
+.btn-ghost {
+  border: 1px solid var(--border);
+  color: var(--white);
+  padding: 16px 32px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.btn-ghost:hover { border-color: var(--white); transform: translateY(-2px); }
+
+.scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  right: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeUp 1s 1.2s forwards;
+}
+.scroll-hint span {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  writing-mode: vertical-rl;
+}
+.scroll-line {
+  width: 1px;
+  height: 60px;
+  background: linear-gradient(to bottom, var(--muted), transparent);
+  animation: scrollLine 2s ease-in-out infinite;
+}
+@keyframes scrollLine {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* stats strip */
+.stats-strip {
+  display: flex;
+  border-top: 1px solid var(--border);
+  margin-top: 56px;
+  padding-top: 32px;
+  gap: 0;
+  opacity: 0;
+  animation: fadeUp 0.9s 0.75s forwards;
+}
+
+.stat {
+  flex: 1;
+  padding-right: 40px;
+}
+.stat + .stat {
+  padding-left: 40px;
+  padding-right: 40px;
+  border-left: 1px solid var(--border);
+}
+.stat:last-child { padding-right: 0; }
+
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--white);
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.stat-num sup {
+  font-size: 20px;
+  color: var(--accent);
+}
+.stat-label {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────
+   MARQUEE
+───────────────────────────────────────── */
+.marquee-section {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+.marquee-track {
+  display: flex;
+  gap: 0;
+  animation: marquee 28s linear infinite;
+  white-space: nowrap;
+}
+.marquee-track span {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0 28px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.marquee-track span::before {
+  content: '◆';
+  color: var(--accent);
+  font-size: 8px;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ─────────────────────────────────────────
+   ABOUT SECTION
+───────────────────────────────────────── */
+.section {
+  padding: 120px 48px;
+}
+
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 48px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  max-width: 60px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.4;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.about-headline {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 4vw, 58px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.about-headline em {
+  font-style: italic;
+  color: var(--accent2);
+}
+
+.about-right {}
+
+.about-body {
+  font-size: 16px;
+  line-height: 1.85;
+  color: rgba(240,237,232,0.65);
+  margin-bottom: 32px;
+}
+
+.about-principles {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+
+.principle {
+  display: flex;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+}
+
+.principle-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  padding-top: 4px;
+  flex-shrink: 0;
+}
+
+.principle-text {
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(240,237,232,0.75);
+}
+.principle-text strong {
+  color: var(--white);
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+/* ─────────────────────────────────────────
+   WHAT WE DO
+───────────────────────────────────────── */
+.pillars {
+  background: var(--surface);
+  padding: 100px 48px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.pillars-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 72px;
+}
+
+.pillars-headline {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 3.5vw, 52px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.pillars-desc {
+  font-size: 15px;
+  line-height: 1.8;
+  color: rgba(240,237,232,0.55);
+  padding-top: 8px;
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+}
+
+.pillar {
+  background: var(--surface);
+  padding: 44px 36px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s;
+}
+.pillar:hover { background: var(--surface2); }
+
+.pillar::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s;
+}
+.pillar:hover::before { transform: scaleX(1); }
+
+.pillar-icon {
+  font-size: 28px;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.pillar-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+
+.pillar-body {
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(240,237,232,0.55);
+}
+
+.pillar-tag {
+  display: inline-block;
+  margin-top: 24px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(200,240,110,0.25);
+  padding: 4px 10px;
+}
+
+/* ─────────────────────────────────────────
+   EVENTS
+───────────────────────────────────────── */
+.events-section {
+  padding: 100px 48px;
+}
+
+.events-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 56px;
+}
+
+.events-headline {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 3.5vw, 52px);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.events-headline em {
+  font-style: italic;
+  color: var(--teal);
+}
+
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+
+.event-row {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 32px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  transition: background 0.2s;
+}
+.event-row:hover { background: var(--surface); margin: 0 -48px; padding-left: 48px; padding-right: 48px; }
+
+.event-date {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+
+.event-info {}
+.event-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.event-meta {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 16px;
+}
+.event-meta span::before { content: '·'; margin-right: 6px; }
+.event-meta span:first-child::before { display: none; }
+
+.event-badge {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+}
+.badge-upcoming {
+  background: rgba(200,240,110,0.1);
+  color: var(--accent);
+  border: 1px solid rgba(200,240,110,0.25);
+}
+.badge-open {
+  background: rgba(46,196,176,0.1);
+  color: var(--teal);
+  border: 1px solid rgba(46,196,176,0.2);
+}
+.badge-soon {
+  background: rgba(232,160,32,0.1);
+  color: var(--accent2);
+  border: 1px solid rgba(232,160,32,0.2);
+}
+
+/* ─────────────────────────────────────────
+   COMMUNITY / JOIN
+───────────────────────────────────────── */
+.community-section {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 100px 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.community-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(200,240,110,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.community-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  position: relative;
+}
+
+.community-headline {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 4vw, 60px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-bottom: 24px;
+}
+.community-headline em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.community-body {
+  font-size: 15px;
+  line-height: 1.8;
+  color: rgba(240,237,232,0.6);
+  margin-bottom: 36px;
+}
+
+.community-form {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+}
+
+.community-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 16px 20px;
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  outline: none;
+}
+.community-input::placeholder { color: var(--muted); }
+
+.community-submit {
+  background: var(--accent);
+  border: none;
+  padding: 16px 28px;
+  color: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: background 0.2s;
+}
+.community-submit:hover { background: var(--white); }
+
+.community-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.perk {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.perk-icon {
+  width: 40px; height: 40px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  background: var(--surface2);
+}
+
+.perk-text strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 3px;
+  color: var(--white);
+}
+.perk-text p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ─────────────────────────────────────────
+   VOICES / TESTIMONIALS
+───────────────────────────────────────── */
+.voices-section {
+  padding: 100px 48px;
+  border-top: 1px solid var(--border);
+}
+
+.voices-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  margin-top: 56px;
+}
+
+.voice-card {
+  background: var(--bg);
+  padding: 36px 32px;
+  position: relative;
+}
+
+.voice-quote {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.7;
+  color: rgba(240,237,232,0.8);
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.voice-quote::before {
+  content: '"';
+  font-size: 60px;
+  color: var(--accent);
+  opacity: 0.15;
+  position: absolute;
+  top: -20px; left: -8px;
+  line-height: 1;
+  font-family: 'Playfair Display', serif;
+}
+
+.voice-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.voice-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.av1 { background: rgba(200,240,110,0.15); color: var(--accent); }
+.av2 { background: rgba(232,160,32,0.15); color: var(--accent2); }
+.av3 { background: rgba(46,196,176,0.15); color: var(--teal); }
+
+.voice-info strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+.voice-info span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ─────────────────────────────────────────
+   FOOTER
+───────────────────────────────────────── */
+footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 64px 48px 40px;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 60px;
+  margin-bottom: 56px;
+  padding-bottom: 56px;
+  border-bottom: 1px solid var(--border);
+}
+
+.footer-brand .nav-logo {
+  font-size: 24px;
+  display: inline-flex;
+  margin-bottom: 14px;
+}
+
+.footer-brand p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 260px;
+  margin-bottom: 20px;
+}
+
+.footer-socials {
+  display: flex;
+  gap: 12px;
+}
+
+.social-btn {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+.social-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.footer-col h5 {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 10px; }
+.footer-col a {
+  font-size: 13px;
+  color: rgba(240,237,232,0.6);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-col a:hover { color: var(--white); }
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-legal {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.footer-oss {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+.oss-badge {
+  background: rgba(200,240,110,0.1);
+  color: var(--accent);
+  border: 1px solid rgba(200,240,110,0.2);
+  padding: 3px 8px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+/* ─────────────────────────────────────────
+   SCROLL REVEAL
+───────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────── */
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  .hero { padding: 0 24px 60px; }
+  .hero-body { flex-direction: column; align-items: flex-start; }
+  .stats-strip { flex-direction: column; gap: 24px; }
+  .stat + .stat { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 24px; }
+  .section, .events-section, .pillars, .community-section, .voices-section { padding: 64px 24px; }
+  .about-grid, .pillars-header, .pillars-grid, .community-grid, .voices-grid { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr 1fr; gap: 36px; }
+  .events-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .event-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="#" class="nav-logo">
+    <span class="logo-dot"></span>
+    OpenNest
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#pillars">What We Do</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#community">Community</a></li>
+    <li><a href="#join" class="nav-cta">Join Free →</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="home">
+  <div class="hero-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="hero-eyebrow">Open Source · Community-Led · Product-First</div>
+
+  <h1 class="hero-title">
+    Where product<br>
+    <em>people</em> build<br>
+    <span class="line2">together.</span>
+  </h1>
+
+  <div class="hero-body">
+    <p class="hero-desc">
+      OpenNest is a free, open space for product managers, designers, and builders to share knowledge, tools, and real workflows — no paywalls, no gatekeeping.
+    </p>
+    <div class="hero-actions">
+      <a href="#join" class="btn-primary">Join the community →</a>
+      <a href="#events" class="btn-ghost">Upcoming events</a>
+    </div>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stat">
+      <div class="stat-num">2.4<sup>k</sup></div>
+      <div class="stat-label">Product people in the nest</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">38<sup>+</sup></div>
+      <div class="stat-label">Open events hosted</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100<sup>%</sup></div>
+      <div class="stat-label">Free. Always.</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">12<sup>+</sup></div>
+      <div class="stat-label">Cities & counting</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span>Product Strategy</span>
+    <span>AI in Product</span>
+    <span>User Research</span>
+    <span>Open Source Tools</span>
+    <span>Roadmapping</span>
+    <span>Design Systems</span>
+    <span>Growth & Metrics</span>
+    <span>Prompt Engineering</span>
+    <span>Stakeholder Comms</span>
+    <span>Discovery Frameworks</span>
+    <span>Product Strategy</span>
+    <span>AI in Product</span>
+    <span>User Research</span>
+    <span>Open Source Tools</span>
+    <span>Roadmapping</span>
+    <span>Design Systems</span>
+    <span>Growth & Metrics</span>
+    <span>Prompt Engineering</span>
+    <span>Stakeholder Comms</span>
+    <span>Discovery Frameworks</span>
+  </div>
+</div>
+
+<!-- ── ABOUT ── -->
+<section class="section" id="about">
+  <div class="section-label">About OpenNest</div>
+
+  <div class="about-grid reveal">
+    <div>
+      <h2 class="about-headline">
+        A nest built <em>open</em>,<br>for people who<br>build products.
+      </h2>
+    </div>
+    <div class="about-right">
+      <p class="about-body">
+        OpenNest started as a simple belief: the best product knowledge shouldn't sit behind £500 conference tickets or exclusive Slack groups. It should be shared, remixed, and built upon 0together.
+      </p>
+      <p class="about-body">
+        We run free events, publish open resources, and foster a community where PMs, designers, engineers, and founders learn from each other's real-world experience.
+      </p>
+
+      <div class="about-principles">
+        <div class="principle">
+          <span class="principle-num">01</span>
+          <div class="principle-text">
+            <strong>Radically Open</strong>
+            Every resource, template, and recording is free and open to all. No tiers, no premium gates.
+          </div>
+        </div>
+        <div class="principle">
+          <span class="principle-num">02</span>
+          <div class="principle-text">
+            <strong>Practitioner-Led</strong>
+            Our speakers are working in product right now. No thought-leaders who left the craft five years ago.
+          </div>
+        </div>
+        <div class="principle">
+          <span class="principle-num">03</span>
+          <div class="principle-text">
+            <strong>Community-Owned</strong>
+            Members shape the agenda, suggest topics, and run their own chapters. This is yours too.
+          </div>
+        </div>
+        <div class="principle">
+          <span class="principle-num">04</span>
+          <div class="principle-text">
+            <strong>AI-Forward</strong>
+            We're honest about where AI fits in product work — exploring it critically, practically, and without hype.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PILLARS ── -->
+<section class="pillars" id="pillars">
+  <div class="pillars-header reveal">
+    <div>
+      <div class="section-label">What We Do</div>
+      <h2 class="pillars-headline">Three ways<br>OpenNest works<br>for you.</h2>
+    </div>
+    <p class="pillars-desc">
+      Whether you're a solo PM at a startup or a director at a FTSE 100, OpenNest gives you the same thing: direct access to real product knowledge and the people who live it.
+    </p>
+  </div>
+
+  <div class="pillars-grid reveal">
+    <div class="pillar">
+      <span class="pillar-icon">🎙</span>
+      <h3 class="pillar-title">Events & Gatherings</h3>
+      <p class="pillar-body">Monthly in-person and hybrid events in London and growing globally. Live demos, candid talks, and no-agenda networking. Free to attend, always.</p>
+      <span class="pillar-tag">Monthly</span>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">📦</span>
+      <h3 class="pillar-title">Open Resource Library</h3>
+      <p class="pillar-body">A growing, community-curated collection of templates, prompt libraries, frameworks, and case studies — all open source and free to fork.</p>
+      <span class="pillar-tag">Open Source</span>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">🤝</span>
+      <h3 class="pillar-title">Peer Learning Circles</h3>
+      <p class="pillar-body">Small-group sessions where product practitioners work through real problems together — structured mentoring without the consultancy price tag.</p>
+      <span class="pillar-tag">Bi-weekly</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── EVENTS ── -->
+<section class="events-section" id="events">
+  <div class="events-header reveal">
+    <div>
+      <div class="section-label">Events</div>
+      <h2 class="events-headline">What's on<br><em>right now.</em></h2>
+    </div>
+    <a href="#" class="btn-ghost">View full calendar →</a>
+  </div>
+
+  <div class="events-list reveal">
+    <div class="event-row">
+      <div class="event-date">26 MAR 2026</div>
+      <div class="event-info">
+        <div class="event-title">Build with Claude — AI × Product Practitioners Summit</div>
+        <div class="event-meta">
+          <span>London + Online</span>
+          <span>18:30 – 21:00 GMT</span>
+          <span>3 Speakers · Live Demos</span>
+        </div>
+      </div>
+      <span class="event-badge badge-upcoming">Upcoming</span>
+    </div>
+
+    <div class="event-row">
+      <div class="event-date">09 APR 2026</div>
+      <div class="event-info">
+        <div class="event-title">Discovery Without Drama — Research Methods for Modern PMs</div>
+        <div class="event-meta">
+          <span>Online Only</span>
+          <span>12:00 – 13:30 GMT</span>
+          <span>Workshop Format</span>
+        </div>
+      </div>
+      <span class="event-badge badge-open">Open RSVP</span>
+    </div>
+
+    <div class="event-row">
+      <div class="event-date">24 APR 2026</div>
+      <div class="event-info">
+        <div class="event-title">Roadmap Roulette — Community Demo & Critique Night</div>
+        <div class="event-meta">
+          <span>London</span>
+          <span>18:00 – 20:30 GMT</span>
+          <span>Open Submissions</span>
+        </div>
+      </div>
+      <span class="event-badge badge-soon">Spaces Limited</span>
+    </div>
+
+    <div class="event-row">
+      <div class="event-date">15 MAY 2026</div>
+      <div class="event-info">
+        <div class="event-title">The Interface Issue — How AI is Changing How We Design for Users</div>
+        <div class="event-meta">
+          <span>London + Online</span>
+          <span>18:30 – 21:00 GMT</span>
+          <span>Panel + Q&A</span>
+        </div>
+      </div>
+      <span class="event-badge badge-open">Save the Date</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── VOICES ── -->
+<section class="voices-section" id="voices">
+  <div class="section-label reveal">Voices from the Nest</div>
+  <h2 class="about-headline reveal" style="margin-bottom: 0;">What members say.</h2>
+
+  <div class="voices-grid reveal">
+    <div class="voice-card">
+      <p class="voice-quote">The Claude event was the first product event I've been to in years where everyone actually left with something they could use the next morning.</p>
+      <div class="voice-person">
+        <div class="voice-avatar av1">AM</div>
+        <div class="voice-info">
+          <strong>Aisha M.</strong>
+          <span>Head of Product, Fintech Scale-up</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="voice-card">
+      <p class="voice-quote">No fluff, no panels where people just agree with each other. OpenNest is genuinely the most honest product community I've found in London.</p>
+      <div class="voice-person">
+        <div class="voice-avatar av2">TK</div>
+        <div class="voice-info">
+          <strong>Theo K.</strong>
+          <span>Senior PM, B2B SaaS</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="voice-card">
+      <p class="voice-quote">I've taken frameworks from these sessions directly into my team's sprints. The open resource library alone is worth more than most paid courses I've done.</p>
+      <div class="voice-person">
+        <div class="voice-avatar av3">SR</div>
+        <div class="voice-info">
+          <strong>Sonia R.</strong>
+          <span>Product Designer, Consumer App</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── COMMUNITY / JOIN ── -->
+<section class="community-section" id="join">
+  <div class="community-bg"></div>
+  <div class="community-grid">
+    <div class="reveal">
+      <div class="section-label">Join OpenNest</div>
+      <h2 class="community-headline">The nest is<br><em>open</em>.<br>Come in.</h2>
+      <p class="community-body">
+        Drop your email and we'll send you the next event invite, access to the open resource library, and a link to the community Slack. That's it. No drip campaigns.
+      </p>
+      <div class="community-form">
+        <input class="community-input" type="email" placeholder="your@email.com">
+        <button class="community-submit">Join Free →</button>
+      </div>
+    </div>
+
+    <div class="community-perks reveal">
+      <div class="perk">
+        <div class="perk-icon">🗓</div>
+        <div class="perk-text">
+          <strong>Priority Event Access</strong>
+          <p>Get first invite to every OpenNest gathering before public release.</p>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon">📚</div>
+        <div class="perk-text">
+          <strong>Open Resource Library</strong>
+          <p>Templates, prompt packs, and frameworks contributed by the community.</p>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon">💬</div>
+        <div class="perk-text">
+          <strong>Community Slack</strong>
+          <p>2,400+ product people sharing real work, asking real questions.</p>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon">🎙</div>
+        <div class="perk-text">
+          <strong>Event Recordings</strong>
+          <p>Every talk recorded and shared. Catch up anytime, forever free.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo"><span class="logo-dot"></span>OpenNest</a>
+      <p>An open-source community for product people. Free to join, free to contribute, free forever.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-btn">𝕏</a>
+        <a href="#" class="social-btn">in</a>
+        <a href="#" class="social-btn">gh</a>
+        <a href="#" class="social-btn">✉</a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h5>Community</h5>
+      <ul>
+        <li><a href="#">Join OpenNest</a></li>
+        <li><a href="#">Slack Community</a></li>
+        <li><a href="#">Member Directory</a></li>
+        <li><a href="#">Start a Chapter</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>Resources</h5>
+      <ul>
+        <li><a href="#">Open Library</a></li>
+        <li><a href="#">Prompt Templates</a></li>
+        <li><a href="#">Event Recordings</a></li>
+        <li><a href="#">Contribute</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>OpenNest</h5>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Events</a></li>
+        <li><a href="#">GitHub</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span class="footer-legal">© 2026 OpenNest. Free to use, share & fork.</span>
+    <div class="footer-oss">
+      <span class="oss-badge">OSS</span>
+      Open Source Community
+    </div>
+  </div>
+</footer>
+
+<!-- ── JS ── -->
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+// Hover effects on interactive elements
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '6px';
+    cursor.style.height = '6px';
+    ring.style.width = '56px';
+    ring.style.height = '56px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '10px';
+    cursor.style.height = '10px';
+    ring.style.width = '36px';
+    ring.style.height = '36px';
+  });
+});
+
+// Scroll reveal
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// Animated counters
+function animateCounter(el, target, suffix) {
+  let start = 0;
+  const duration = 1600;
+  const step = (timestamp) => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = (target % 1 !== 0)
+      ? (eased * target).toFixed(1)
+      : Math.floor(eased * target);
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+const statsObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const nums = [
+        { el: document.querySelectorAll('.stat-num')[0], val: 2.4, sup: 'k' },
+        { el: document.querySelectorAll('.stat-num')[1], val: 38, sup: '+' },
+        { el: document.querySelectorAll('.stat-num')[2], val: 100, sup: '%' },
+        { el: document.querySelectorAll('.stat-num')[3], val: 12, sup: '+' },
+      ];
+      nums.forEach(n => {
+        const numSpan = document.createElement('span');
+        const supEl = n.el.querySelector('sup');
+        n.el.innerHTML = '';
+        n.el.appendChild(numSpan);
+        n.el.appendChild(supEl);
+        animateCounter(numSpan, n.val, n.sup);
+      });
+      statsObserver.disconnect();
+    }
+  });
+}, { threshold: 0.5 });
+
+const statsStrip = document.querySelector('.stats-strip');
+if (statsStrip) statsObserver.observe(statsStrip);
+</script>
+</body>
+</html>
